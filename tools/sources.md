@@ -28,7 +28,7 @@ K League 1: after 33 rounds the league splits into two groups of six, and the fi
 - J1 League: the ESPN page with `/view/scoring` shows an earlier competition, so use Sports Mole: scorers on the page in the table above, assists at https://www.sportsmole.co.uk/football/j1-league/top-assists.html (read)
 - Premier League assists: https://www.sportsmole.co.uk/football/premier-league/top-assists.html (read)
 - Eredivisie assists: https://www.voetbalprimeur.nl/competities/eredivisie/2026-2027/statistieken/assists (read)
-- Argentina: https://canchallena.lanacion.com.ar/futbol/torneo-clausura/goleadores/ (read, but it has no date, so it was not used)
+- Argentina: https://www.topscorersfootball.com/primera-division (read; top five with full names, play-off goals included). No page with assists found yet. https://canchallena.lanacion.com.ar/futbol/torneo-clausura/goleadores/ has a longer list, but no date.
 - Premier League scorers: https://m.dongqiudi.com/en/top-scorers/27502 (read)
 - The Wikipedia pages above have top scorers, and often clean sheets (Premier League, Serie A, Bundesliga, Primeira Liga). The European ones have no assists.
 
