@@ -1,4 +1,4 @@
-/* Football 101 – app */
+/* Pitch Time 204 – app */
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
@@ -8,10 +8,13 @@ function flag(code,cls){const iso=ISO[code]||code;if(!iso)return"";return '<img 
 
 /* ---------- Trophy art (reference photos and original SVG icons) ---------- */
 let _gid=0;
+/* Crests drawn in one dark colour are shown in white; crests with a dark edge get a thin light outline */
+const CREST_WHITE=new Set(["367","111"]),CREST_EDGE=new Set(["1068","110","113","118","133","143","1538","166","17530","17606","182","183","18418","191","20232","20906","21300","21812","22167","2276","2566","2572","2674","2697","306","3458","349","364","393","6","6077","6086","819","929","94","custom-request-metz","custom-request-nac-breda","custom-request-wolves"]);
+function crestClass(id){return "club-badge"+(CREST_WHITE.has(id)?" crest-white":CREST_EDGE.has(id)?" crest-edge":"")}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=amt<0?0:255,p=Math.abs(amt);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return"#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 const TROPHY_ART={globe:"world-cup",goblet:"champions-league",chalice:"euro",tall:"afcon",medal:"club-world-cup",plate:"asian-cup",ball:"ballon-dor-tight",best:"the-best",kopa:"kopa",glove:"yashin",boot:"golden-boot"};
 function trophy(kind,col,stripes){
-  if(TROPHY_ART[kind])return '<img class="trophy" src="assets/trophies/'+TROPHY_ART[kind]+'.png?v=assets-20261104" alt="" aria-hidden="true">';
+  if(TROPHY_ART[kind])return '<img class="trophy" src="assets/trophies/web/'+TROPHY_ART[kind]+'.webp" alt="" aria-hidden="true">';
   const id="m"+(++_gid),M="url(#"+id+")",S="url(#"+id+"s)";
   const defs='<defs><linearGradient id="'+id+'" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+shade(col,-.35)+'"/><stop offset=".35" stop-color="'+shade(col,.45)+'"/><stop offset=".55" stop-color="'+col+'"/><stop offset="1" stop-color="'+shade(col,-.45)+'"/></linearGradient><radialGradient id="'+id+'s" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="'+shade(col,.6)+'"/><stop offset=".5" stop-color="'+col+'"/><stop offset="1" stop-color="'+shade(col,-.5)+'"/></radialGradient></defs>';
   const base='<path d="M24 50h16l2 4H22z" fill="'+M+'"/><rect x="18" y="54" width="28" height="7" rx="2" fill="#2a2018"/><rect x="18" y="54" width="28" height="2" fill="#ffffff" opacity=".12"/>';
@@ -35,14 +38,14 @@ const LEAGUE_BADGE_IDS={"Premier League":"pl","La Liga":"liga","Serie A":"seriea
 function leagueBadge(name,cls="league-badge-mini"){const badge=COMP_BADGES[LEAGUE_BADGE_IDS[name]];return badge?'<img class="'+cls+'" src="assets/competition-badges/'+(badge.endsWith(".svg")?badge:badge+'.png')+'?v=assets-20261104" alt="" aria-hidden="true">':''}
 function compArtwork(c){const badge=COMP_BADGES[c.id];return badge?'<img class="trophy comp-logo" src="assets/competition-badges/'+(badge.endsWith(".svg")?badge:badge+'.png')+'?v=assets-20261104'+'" alt="" aria-hidden="true">':trophy(c.icon,c.col,c.stripes)}
 const AWARD_HOLDER_PHOTOS={
- bdo:{"Lionel Messi":"messi-ballon-dor.jpg"},
- bdof:{"Aitana Bonmatí":"aitana-bonmati.png","Alexia Putellas":"alexia-putellas.png"},
- shoe:{"Lionel Messi":"messi-golden-shoe-kiss.png"},
- best:{"Lionel Messi":"messi-the-best-portrait.png"},
- kopa:{"Lamine Yamal":"lamine-yamal-kopa.jpg"},
- yashin:{"Emiliano Martínez":"emiliano-martinez-yashin.png","Gianluigi Donnarumma":"donnarumma-yashin.jpg"}
+ bdo:{"Lionel Messi":"messi-ballon-dor.webp"},
+ bdof:{"Aitana Bonmatí":"aitana-bonmati.webp","Alexia Putellas":"alexia-putellas.webp"},
+ shoe:{"Lionel Messi":"messi-golden-shoe-kiss.webp"},
+ best:{"Lionel Messi":"messi-the-best-portrait.webp"},
+ kopa:{"Lamine Yamal":"lamine-yamal-kopa.webp"},
+ yashin:{"Emiliano Martínez":"emiliano-martinez-yashin.webp","Gianluigi Donnarumma":"donnarumma-yashin.webp"}
 };
-function awardHolderAvatar(awardId,name,col){const file=(AWARD_HOLDER_PHOTOS[awardId]||{})[name];return file?'<img class="avatar award-holder-photo" src="assets/award-photos/'+file+'" alt="'+esc(name)+'">':avatar(name,col)}
+function awardHolderAvatar(awardId,name,col){const file=(AWARD_HOLDER_PHOTOS[awardId]||{})[name];return file?'<img class="avatar award-holder-photo" src="assets/award-photos/web/'+file+'" alt="'+esc(name)+'">':avatar(name,col)}
 function hashStr(t){let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h}
 const JDET=["none","shoulders","sidepanel","chestline","sleevestripe","pinstripes","yoke"],JCOL=["v","crew","polo"];
 function jersey(c1,c2,size,pat,name,v){
@@ -100,14 +103,27 @@ function avatar(name,col){
 
 /* ---------- Router ---------- */
 const PAGES=["home","first","formations","rules","clubs","nations","standings","squads","competitions","awards","transfers","glossary","quiz"];
-const TITLES={home:"Football 101: Read the Game",first:"Your first match",formations:"Formations",rules:"Rules",clubs:"Clubs",nations:"National teams",standings:"League tables",competitions:"Competitions",awards:"Player awards",squads:"Squads",transfers:"Transfer market",glossary:"Fan glossary",quiz:"Quiz"};
+const TITLES={home:"Pitch Time 204: Read the Game",first:"Your first match",formations:"Formations",rules:"Rules",clubs:"Clubs",nations:"National teams",standings:"Leagues",scorers:"Top scorers",ratings:"Highest rated players",totw:"Team of the week",competitions:"Competitions",awards:"Player awards",squads:"Squads",transfers:"Transfer market",glossary:"Fan glossary",quiz:"Quiz"};
+/* These addresses open the Leagues page on one of its views */
+const LEAGUE_VIEWS={standings:"table",scorers:"scorers",ratings:"ratings",totw:"totw"};
 const inits={};
+/* Menu: "Learn" opens on click or hover; on small screens the Menu button opens everything */
+const NAV=document.querySelector("nav.top"),navBtn=NAV.querySelector(".navToggle"),learnBtn=NAV.querySelector(".moreBtn");
+function setOpen(box,btn,on){box.classList.toggle("open",on);btn.setAttribute("aria-expanded",on)}
+function closeMenus(){setOpen(NAV,navBtn,false);setOpen(learnBtn.parentElement,learnBtn,false)}
+navBtn.addEventListener("click",()=>setOpen(NAV,navBtn,!NAV.classList.contains("open")));
+learnBtn.addEventListener("click",()=>setOpen(learnBtn.parentElement,learnBtn,!learnBtn.parentElement.classList.contains("open")));
+document.addEventListener("click",e=>{if(!NAV.contains(e.target))closeMenus();else if(e.target.closest("a"))closeMenus()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const back=learnBtn.parentElement.classList.contains("open")?learnBtn:NAV.classList.contains("open")?navBtn:null;closeMenus();if(back)back.focus()});
 function route(){
-  let id=(location.hash||"#home").slice(1);if(!PAGES.includes(id))id="home";
+  let id=(location.hash||"#home").slice(1);if(id==="main"){$("main").focus();return}const asked=id;if(LEAGUE_VIEWS[id])id="standings";if(!PAGES.includes(id))id="home";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="pg-"+id));
-  document.querySelectorAll("nav a.nl").forEach(a=>{const on=a.getAttribute("href")==="#"+id;a.classList.toggle("act",on);if(on){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"center"})}else a.removeAttribute("aria-current")});
-  document.title=id==="home"?TITLES.home:TITLES[id]+" · Football 101";
+  document.querySelectorAll("nav a.nl").forEach(a=>{const on=a.getAttribute("href")==="#"+id;a.classList.toggle("act",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelectorAll("nav li.more").forEach(m=>m.classList.toggle("act",!!m.querySelector(".act")));
+  closeMenus();
+  document.title=id==="home"?TITLES.home:TITLES[id==="standings"?asked:id]+" · Pitch Time 204";
   if(inits[id]&&!inits[id].done){inits[id].done=true;inits[id]()}
+  if(id==="standings"&&window.leagueView)window.leagueView(LEAGUE_VIEWS[asked]);
   scrollTo({top:0});
   if(id==="squads"&&window.squadSelect){if(SQ_PENDING){window.squadSelect(SQ_PENDING);SQ_PENDING=null}else{SQ_BACK=null;const b=$("sqBack");if(b)b.hidden=true}}
 }
@@ -116,8 +132,8 @@ addEventListener("hashchange",route);
 /* ---------- Home ---------- */
 (function(){
   const T=[["2026 World Cup","Spain","es"],["Champions League 2026","Paris Saint-Germain","fr"],["Ballon d'Or 2026","Harry Kane","gb-eng"],["Premier League","Arsenal","gb-eng"],["La Liga","Barcelona","es"],["Serie A","Inter Milan","it"],["Bundesliga","Bayern Munich","de"],["Ligue 1","Paris Saint-Germain","fr"],["Euro 2024","Spain","es"],["Copa América 2024","Argentina","ar"],["Club World Cup 2025","Chelsea","gb-eng"],["The Best 2025","Ousmane Dembélé","fr"]];
-  const tkRow=t=>'<div class="tkRow"'+t+'>'+T.map(x=>'<div class="tick">'+flag(x[2])+'<small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join("")+'</div>';
-  $("ticker").innerHTML='<div class="tkTrack">'+tkRow("")+tkRow(' aria-hidden="true"')+'</div>';
+  const clubOf=x=>/League|Liga|Serie|Ligue|Bundes|Club World/.test(x[0]);
+  $("ticker").innerHTML=T.map(x=>'<li><a href="#'+(/Ballon|Best/.test(x[0])?"awards":"competitions")+'">'+(clubOf(x)&&teamIcon(x[1],"clubs",34)||flag(x[2]))+'<span><small>'+x[0]+'</small><b>'+x[1]+'</b></span></a></li>').join("");
   const ic=(svg)=>'<span class="ic">'+svg+'</span>';
   const TL=[
    ["first","Your first match","How a match works, minute by minute",ic('<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="#ff7a1a" stroke-width="2"/><path d="M12 9v4l3 2M10 2h4" stroke="#ff7a1a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>')],
@@ -125,17 +141,22 @@ addEventListener("hashchange",route);
    ["rules","Rules","Cards, offside lab and referee signals",ic('<svg width="30" height="30" viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="15" rx="1.5" fill="#ffd60a" transform="rotate(-10 9 11)"/><rect x="10" y="5" width="10" height="15" rx="1.5" fill="#e5383b" transform="rotate(8 15 12)"/></svg>')],
    ["clubs","Clubs","67 clubs by continent and league",ic(jersey("#ff7a1a","#ffffff",32))],
    ["nations","National teams","39 teams by confederation",ic('<svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 3v19" stroke="#e9efe6" stroke-width="2"/><path d="M6 4h13l-3 4 3 4H6z" fill="#6fb7ff"/></svg>')],
-   ["standings","League tables","13 leagues in Europe and around the world, updated weekly",ic('<svg width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#7ee2a0" stroke-width="2"/><path d="M3 9h18M3 14h18M9 4v16" stroke="#7ee2a0" stroke-width="2"/></svg>')],
+   ["standings","Leagues","Tables, top scorers and ratings in 13 leagues",ic('<svg width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#7ee2a0" stroke-width="2"/><path d="M3 9h18M3 14h18M9 4v16" stroke="#7ee2a0" stroke-width="2"/></svg>')],
+   ["totw","Team of the week","The best-rated eleven in the big leagues, round by round",ic('<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#ff7a1a"/></svg>')],
    ["squads","Squads","Every player, number and captain at 24 big clubs",ic(jersey("#1d428a","#f5c542",32,"stripes"))],
    ["competitions","Competitions","Brackets, records and top scorers in 15 competitions",ic(trophy("cup","#f5c542").replace('class="trophy"','width="34" height="34"'))],
    ["awards","Player awards","Ballon d'Or, Golden Shoe, Kopa and more",ic(trophy("star","#f5c542").replace('class="trophy"','width="34" height="34"'))],
    ["transfers","Transfer market","Record fees, biggest deals and most valuable players",ic('<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f5c542"/><path d="M15 8.5c-.6-1-1.7-1.5-3-1.5-1.8 0-3 .9-3 2.3 0 3.2 6 1.6 6 4.9 0 1.4-1.3 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.6M12 5v2M12 17v2" stroke="#1a1005" stroke-width="2" fill="none" stroke-linecap="round"/></svg>')],
    ["glossary","Fan glossary","32 words fans use",ic('<svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z" fill="#7ee2a0"/></svg>')],
    ["quiz","Quiz","12 questions to test yourself",ic('<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#c39bff"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" stroke="#1a1005" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.2" fill="#1a1005"/></svg>')]];
-  $("tiles").innerHTML=TL.map(t=>'<a class="tile" href="#'+t[0]+'">'+t[3]+'<div><b>'+t[1]+'</b><span>'+t[2]+'</span></div></a>').join("");
+  const tile=k=>{const t=TL.find(x=>x[0]===k);return '<a class="tile" href="#'+k+'">'+t[3]+'<div><b>'+t[1]+'</b><span>'+t[2]+'</span></div></a>'};
+  $("tilesLearn").innerHTML=["first","formations","rules","glossary","quiz"].map(tile).join("");
+  $("tilesFan").innerHTML=["clubs","nations","standings","totw","squads","competitions","awards","transfers"].map(tile).join("");
+  const best=Object.entries((window.LEAGUE_STATS||{leagues:{}}).leagues).map(([l,x])=>{const t=(x.teams||[]).find(t=>t.kind==="week");return t&&[l,t,t.players.reduce((a,b)=>b[2]>a[2]?b:a)]}).filter(Boolean).slice(0,5);
+  if(best.length){$("potw").hidden=false;$("potwList").innerHTML=best.map(([l,t,p])=>'<li><a href="#totw" data-lg="'+esc(l)+'">'+teamIcon(p[1],"clubs",34)+'<span><small>'+esc(l)+'</small><b>'+esc(p[0])+'</b></span><i class="rt">'+p[2].toFixed(1)+'</i></a></li>').join("")}
   const F=["The 2026 World Cup was the first with 48 teams and three host countries.","Real Madrid have won the European Cup / Champions League a record 15 times.","Lionel Messi has won the Ballon d'Or eight times, more than anyone else.","The Football Association, founded in England in 1863, is the oldest in the world.","Brazil is the only country to have played at every men's World Cup.","Lev Yashin (1963) is the only goalkeeper ever to win the Ballon d'Or.","Arsenal went the whole 2003-04 Premier League season without losing.","Since 2025, a goalkeeper who holds the ball for more than eight seconds gives away a corner.","The Copa América, first played in 1916, is the oldest international tournament still running.","Spain have won the Euros four times, more than any other country.","Uruguay hosted and won the very first World Cup in 1930.","In 2022 Morocco became the first African team to reach a World Cup semi-final."];
   let fi=Math.floor(Math.random()*F.length);
-  const show=()=>{$("fact").textContent="Did you know? "+F[fi]};show();
+  const show=()=>{$("fact").textContent=F[fi]};show();
   $("nextFact").onclick=()=>{fi=(fi+1)%F.length;show()};
 })();
 
@@ -377,39 +398,75 @@ function openSquad(n,back){const k=sqKey(n);if(!k)return;SQ_PENDING=k;SQ_BACK=ba
 document.addEventListener("click",e=>{const t=e.target.closest("[data-sq]");if(!t)return;e.preventDefault();openSquad(t.dataset.sq,t.dataset.back)});
 
 /* ---------- Standings ---------- */
+let LEAGUE_NOW=null;
+document.addEventListener("click",e=>{const a=e.target.closest("[data-lg]");if(a)LEAGUE_NOW=a.dataset.lg});
+function squadFace(name,club){const k=sqKey(club),f=k&&SQUAD_PHOTOS[k+"|"+name];return f?'<img class="avatar player-photo" src="assets/squad-photos/'+f+'" alt="" loading="lazy">':playerPortrait(name)||avatar(name,"#1a454d")}
 inits.standings=function(){
-  const S=window.STANDINGS;if(!S){$("stMeta").textContent="League tables could not be loaded.";return}
-  const tabs=$("stTabs"),names=Object.keys(S.leagues);
+  const S=window.STANDINGS,X=(window.LEAGUE_STATS||{leagues:{}}).leagues;if(!S){$("stMeta").textContent="League tables could not be loaded.";return}
+  const tabs=$("stTabs"),views=$("stViews"),names=Object.keys(S.leagues);
+  let lg=names[0],view="table",period=null;
   const head='<thead><tr><th title="Position">Pos</th><th>Club</th><th title="Played">Played</th><th title="Won">Won</th><th title="Drawn">Drawn</th><th title="Lost">Lost</th><th title="Goals for">GF</th><th title="Goals against">GA</th><th title="Goal difference">GD</th><th>Points</th></tr></thead>';
   const body=(rows,L)=>{const n=rows.length;return '<tbody>'+rows.map((r,i)=>{const z=i<L.top?"top":L.rel&&i>=n-L.rel?"rel":"";const d=r[5]-r[6];const k=sqKey(r[0]);return '<tr class="'+z+(k?' clk':'')+'"'+(k?' data-sq="'+esc(k)+'" data-back="standings" tabindex="0" title="See the '+esc(r[0])+' squad"':'')+'><td>'+(i+1)+'</td><td><span class="nm">'+teamIcon(r[0],"clubs",26)+esc(r[0])+(k?'<span class="sqhint">Squad ›</span>':'')+'</span></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+(d>0?"+"+d:d)+'</td><td><b>'+r[7]+'</b></td></tr>'}).join("")+'</tbody>'};
-  function show(l){
-    const L=S.leagues[l];
-    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
-    $("stTopKey").textContent=L.topLabel||"Champions League places";
-    $("stRelKey").style.display=L.rel?"":"none";
-    if(L.pending){$("stMeta").textContent="Page data updated "+S.updated;$("stOut").innerHTML='<p class="empty">'+esc(L.pending)+'</p>';return}
-    $("stMeta").textContent="Correct as of "+L.asOf+" · source: "+L.source+" · page data updated "+S.updated;
-    const sets=L.groups&&Object.keys(L.groups).length?Object.entries(L.groups):[["",L.rows]];
-    $("stOut").innerHTML=sets.map(([g,rows])=>(g?'<p class="sub">'+esc(g)+'</p>':'')+'<div class="stwrap"><table class="sttable">'+head+body(rows,L)+'</table></div>').join("");
+  const src=x=>"As of "+x.asOf+", from "+x.source+".";
+  const ranks=rows=>{let r=0,prev=null;return rows.map((x,i)=>{if(x[2]!==prev){r=i+1;prev=x[2]}return r})};
+  const none=what=>'<p class="empty">There is no '+what+' for '+esc(lg)+' on this site yet.</p>';
+  const short=(title,x)=>{const rk=ranks(x.rows);return '<section class="mini"><h3>'+title+'</h3><ol>'+x.rows.map((r,i)=>'<li><span class="rk">'+rk[i]+'</span>'+teamIcon(r[1],"clubs",26)+'<span><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></span><b class="n">'+r[2]+'</b></li>').join("")+'</ol><p class="stsrc">'+esc(src(x))+'</p></section>'};
+  const rated=(title,t)=>'<section class="mini"><h3>'+title+'</h3><ol>'+t.players.slice().sort((a,b)=>b[2]-a[2]).map((p,i,A)=>'<li><span class="rk">'+(A.findIndex(q=>q[2]===p[2])+1)+'</span>'+teamIcon(p[1],"clubs",26)+'<span><b>'+esc(p[0])+'</b><small>'+esc(p[1])+'</small></span><i class="rt'+(p[2]===A[0][2]?" best":"")+'">'+p[2].toFixed(1)+'</i></li>').join("")+'</ol></section>';
+  /* a 4-4-2 seen from behind our own goal: keeper, right-back, left-back, midfield, two centre-backs, right wing, midfield, two strikers, left wing */
+  const SPOT=[[50,91],[86,69],[14,69],[62,47],[62,73],[38,73],[86,42],[38,47],[62,17],[38,17],[14,42]];
+  const V={
+    table(){
+      const L=S.leagues[lg];
+      $("stTopKey").textContent=L.topLabel||"Champions League places";$("stRelKey").style.display=L.rel?"":"none";
+      if(L.pending)return ["",'<p class="empty">'+esc(L.pending)+'</p>'];
+      const sets=L.groups&&Object.keys(L.groups).length?Object.entries(L.groups):[["",L.rows]];
+      return [(L.note?L.note+". ":"")+"Correct as of "+L.asOf+", from "+L.source+".",sets.map(([g,rows])=>(g?'<h3 class="sub">'+esc(g)+'</h3>':'')+'<div class="stwrap"><table class="sttable lt">'+head+body(rows,L)+'</table></div>').join("")]},
+    scorers(){
+      const x=X[lg]||{},s=x.scorers,side=(x.assists?short("Most assists",x.assists):"")+(x.cleanSheets?short("Most clean sheets",x.cleanSheets):"");
+      if(!s&&!side)return ["",none("top scorer list")];
+      if(!s)return ["",none("top scorer list")+side];
+      const rk=ranks(s.rows),max=s.rows[0][2];
+      return ["Goals in the league this season. "+src(s),'<div class="lgs'+(side?" two":"")+'"><ol class="vlist">'+s.rows.map((r,i)=>'<li class="vrow'+(rk[i]===1?" now":"")+'"><span class="rk">'+rk[i]+'</span><span class="vn">'+squadFace(r[0],r[1])+'<span><b>'+esc(r[0])+'</b><small><span class="nm">'+teamIcon(r[1],"clubs",20)+esc(r[1])+'</span></small></span></span><span class="vbar" style="width:'+(r[2]/max*100)+'%"></span><span class="vv">'+r[2]+'</span></li>').join("")+'</ol>'+(side?'<div>'+side+'</div>':'')+'</div>']},
+    ratings(){
+      const T=(X[lg]||{}).teams||[],se=T.find(t=>t.kind==="season"),wk=T.find(t=>t.kind==="week"),mo=T.find(t=>t.kind==="month");
+      if(!T.length)return ["",none("rating list")];
+      return ["The best-rated player in each position, out of 10. Ratings are worked out by "+T[0].source+" from match statistics.",'<div class="ratecols">'+(se?rated("Season so far",se):"")+(mo?rated(esc(mo.label),mo):"")+(wk?rated("Latest round, "+esc(wk.label.replace(/ \d{4}$/,"")),wk):"")+'</div>']},
+    totw(){
+      const T=(X[lg]||{}).teams||[];if(!T.length)return ["",none("team of the week")];
+      const t=T.find(x=>x.id===period)||T[0],top=Math.max(...t.players.map(p=>p[2]));
+      const last=n=>{const w=n.split(" ");return w.length>1?w.slice(1).join(" "):n};
+      return ["The best-rated player in each position, shown in a 4-4-2. Ratings by "+t.source+", out of 10.",
+       '<div class="tw"><div class="twpitch"><svg class="pitchsvg" id="twSvg" viewBox="0 0 300 420" aria-hidden="true"></svg>'+t.players.map((p,i)=>'<div class="tok'+(p[2]===top?" best":"")+'" style="left:'+SPOT[i][0]+'%;top:'+SPOT[i][1]+'%"><span class="face">'+teamIcon(p[1],"clubs",34)+'<i class="rt'+(p[2]===top?" best":"")+'">'+p[2].toFixed(1)+'</i></span><b>'+esc(last(p[0]))+'</b></div>').join("")+'</div>'+
+       '<div><div class="btns" id="twPick" role="group" aria-label="Period">'+T.map(x=>'<button data-id="'+esc(x.id)+'" aria-pressed="'+(x===t)+'">'+esc(x.label)+'</button>').join("")+'</div>'+rated((t.kind==="month"?"Team of the month, ":t.kind==="season"?"Team of the ":"Team of the week, ")+esc(t.kind==="season"?"season so far":t.label),t)+'</div></div>']}
+  };
+  function show(){
+    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lg));
+    views.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+    const [meta,html]=V[view]();$("stMeta").textContent=meta;$("stOut").innerHTML=html;
+    $("stKey").hidden=view!=="table"||!!S.leagues[lg].pending;
+    if($("twSvg"))drawPitch($("twSvg"));
   }
   const fl=l=>{const L=S.leagues[l],c=COMPS.find(x=>x.name===l),badge=c&&COMP_BADGES[c.id];if(badge)return '<img class="league-badge-mini" src="assets/competition-badges/'+(badge.endsWith(".svg")?badge:badge+'.png')+'?v=ball-crop-20261104'+'" alt="" aria-hidden="true"> ';if(L.flag)return flag(L.flag)+" ";return c&&c.flag?flag(c.flag)+" ":""};
   const EU=names.filter(l=>!S.leagues[l].flag),WO=names.filter(l=>S.leagues[l].flag);
-  tabs.innerHTML='<span class="tabg">Europe</span>'+EU.map(l=>'<button data-l="'+esc(l)+'">'+fl(l)+esc(l)+'</button>').join("")+'<span class="tabg">Rest of the world</span>'+WO.map(l=>'<button data-l="'+esc(l)+'">'+fl(l)+esc(l)+'</button>').join("");
-  tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.l)});
-  show(names[0]);
+  const row=(t,L)=>'<div class="tabrow"><span class="tabg">'+t+'</span><div class="btns">'+L.map(l=>'<button data-l="'+esc(l)+'">'+fl(l)+esc(l)+'</button>').join("")+'</div></div>';
+  tabs.innerHTML=row("Europe",EU)+row("Rest of the world",WO);
+  tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b){lg=b.dataset.l;period=null;show()}});
+  views.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;history.replaceState(null,"","#"+(view==="table"?"standings":view));document.title=TITLES[view==="table"?"standings":view]+" · Pitch Time 204";show()});
+  $("stOut").addEventListener("click",e=>{const b=e.target.closest("#twPick button");if(b){period=b.dataset.id;show()}});
+  window.leagueView=v=>{view=v;if(LEAGUE_NOW&&S.leagues[LEAGUE_NOW]){lg=LEAGUE_NOW;LEAGUE_NOW=null;period=null}show()};
 };
 
 /* ---------- Competitions ---------- */
 inits.competitions=function(){
   const G=[["International tournaments",["wc","euro","copa","asian","afcon","wwc"]],["Club competitions",["ucl","cwc"]],["Domestic leagues",["pl","liga","seriea","bundes","ligue1","portugal","ered","brasileirao","mls","spl","j1"]]];
-  $("compList").innerHTML=G.map(([g,ids])=>'<p class="cgroup">'+g+'</p><div class="cgrid">'+ids.map(id=>{const c=COMPS.find(x=>x.id===id);return '<button class="comp" data-c="'+id+'" style="--cc:'+c.col+'">'+compArtwork(c)+'<b>'+(c.flag?flag(c.flag)+" ":"")+c.name+'</b><small>Since '+c.since+'</small><div class="hold"><span>Holder: </span>'+esc(c.holder.length>40?c.holder.split(":")[0]:c.holder)+'</div></button>'}).join("")+'</div>').join("");
+  $("compList").innerHTML=G.map(([g,ids],gi)=>'<h3 class="cgroup">'+g+'</h3><div class="cgrid '+["cg-int","cg-club","cg-lg"][gi]+'">'+ids.map(id=>{const c=COMPS.find(x=>x.id===id);return '<button class="comp" data-c="'+id+'" style="--cc:'+c.col+'">'+compArtwork(c)+'<b>'+(c.flag?flag(c.flag)+" ":"")+c.name+'</b><small>Since '+c.since+'</small><div class="hold"><span>Holder: </span>'+esc(c.holder.length>40?c.holder.split(":")[0]:c.holder)+'</div></button>'}).join("")+'</div>').join("");
   $("compList").addEventListener("click",e=>{const b=e.target.closest(".comp");if(b)openComp(b.dataset.c)});
 };
 function teamIcon(name,kind,size){
   const sz=size||22;
   if(kind==="nations")return flag(name);
   const badge=CLUB_BADGE_IDS[name];
-  if(badge)return '<img class="club-badge" src="assets/club-badges/'+badge+'.png" alt="" width="'+sz+'" height="'+sz+'" loading="lazy">';
+  if(badge)return '<img class="'+crestClass(badge)+'" src="assets/club-badges/'+badge+'.png" alt="" width="'+sz+'" height="'+sz+'" loading="lazy">';
   const c=CLUBS.find(x=>x[0]===name||x[0].replace("FC ","")===name||x[0]==="FC "+name);
   if(c)return jersey(c[8][0],c[8][1],sz,PATTERN[c[0]],c[0]);
   for(const l in LEAGUE_CLUBS){const k=LEAGUE_CLUBS[l].find(x=>x[0]===name);if(k)return jersey(k[2],k[3],sz,k[4],k[0],JVAR[k[0]])}
@@ -584,21 +641,22 @@ inits.squads=function(){
 const NATCOL={"pt":"#c8102e","fr":"#2251a8","gb-eng":"#e8ecef","gb-wls":"#d0102b","gh":"#fcd116","ua":"#ffd500","es":"#c60b1e","br":"#fedd00","uy":"#6cb4ee","be":"#e30613","de":"#3a3a3a","ar":"#75aadb","se":"#fecc00","nl":"#ff7f00","it":"#1d5fbf","ng":"#008751","eg":"#ce1126","no":"#ba0c2f","hr":"#e4002b","pl":"#dc143c","co":"#fcd116","ma":"#c1272d","sn":"#00853f","gb-sct":"#1b3a8f","ci":"#f77f00","cm":"#007a5e","dk":"#c8102e","tr":"#e30a17","ge":"#da291c","us":"#0a3161","ec":"#ffd100","jp":"#1c2f6b","kr":"#cd2e3a"};
 inits.transfers=function(){
   const tabs=$("trTabs");
+  const move=(a,b)=>'<span class="nm">'+teamIcon(a,"clubs",20)+esc(a)+'</span><span class="nm"><span class="to" aria-label="to">→</span>'+teamIcon(b,"clubs",20)+esc(b)+'</span>';
   const V={
-    record:()=>{const max=RECORDS[RECORDS.length-1][5];return '<p class="count">Each time a club paid more than anyone before. Fees in pounds (£ million) at the time; €222m for Neymar in 2017 is still the record.</p><ol class="rtl">'+RECORDS.slice().reverse().map((r,i)=>'<li class="'+(i===0?"now":"")+'"><span class="ry">'+r[0]+'</span><div class="rc"><b>'+flag(r[2])+playerPortrait(r[1],recordPortrait(r))+esc(r[1])+'</b><small>'+teamIcon(r[3],"clubs",18)+esc(r[3])+' → '+teamIcon(r[4],"clubs",18)+esc(r[4])+'</small><span class="rbar" style="width:'+Math.max(2,r[5]/max*100)+'%"></span></div><span class="rf">£'+r[5]+'m</span></li>').join("")+'</ol>'},
-    year:()=>{const max=Math.max(...YEAR_TOP.map(r=>r[5]));return '<p class="count">The most expensive signing of each calendar year since 2000 (£ million). Each bar is coloured in the main colour of the player\'s national team. Hover or tap a bar for the deal.</p><div class="ychart">'+YEAR_TOP.map(r=>'<div class="yc" tabindex="0"><span class="yv">£'+r[5]+'m</span><span class="yb natbar" style="height:'+(r[5]/max*100)+'%;--nc:'+(NATCOL[r[2]]||"#f5c542")+'"></span><span class="yl">'+r[0].slice(2)+'</span><div class="ytip">'+playerPortrait(r[1],yearPortrait(r))+flag(r[2])+'<b>'+r[0]+' · '+esc(r[1])+'</b><br>'+esc(r[3])+' → '+esc(r[4])+'<br>£'+r[5]+'m</div></div>').join("")+'</div><div class="stwrap"><table class="sttable trt"><thead><tr><th>Year</th><th>Player</th><th>From</th><th class="transfer-arrow-col" aria-label="Transfer direction"></th><th>To</th><th>Fee</th></tr></thead><tbody>'+YEAR_TOP.slice().reverse().map(r=>'<tr><td>'+r[0]+'</td><td>'+playerPortrait(r[1],yearPortrait(r))+flag(r[2])+'<b>'+esc(r[1])+'</b></td><td><span class="nm">'+teamIcon(r[3],"clubs")+esc(r[3])+'</span></td><td class="transfer-arrow-col" aria-hidden="true">→</td><td><span class="nm">'+teamIcon(r[4],"clubs")+esc(r[4])+'</span></td><td><b>£'+r[5]+'m</b></td></tr>').join("")+'</tbody></table></div>'},
+    record:()=>{const max=RECORDS[RECORDS.length-1][5];return '<p class="count">Each time a club paid more than anyone before. Fees in pounds (£ million) at the time; €222m for Neymar in 2017 is still the record.</p><ol class="vlist rec">'+RECORDS.slice().reverse().map((r,i)=>'<li class="vrow'+(i===0?" now":"")+'"><span class="rk">'+r[0]+'</span><span class="vn">'+(playerPortrait(r[1],recordPortrait(r))||avatar(r[1],"#1a454d"))+'<span><b>'+esc(r[1])+flag(r[2])+'</b><small>'+move(r[3],r[4])+'</small></span></span><span class="vbar" style="width:'+Math.max(1,r[5]/max*100)+'%"></span><span class="vv">£'+r[5]+'m</span></li>').join("")+'</ol>'},
+    year:()=>{const max=Math.max(...YEAR_TOP.map(r=>r[5]));return '<p class="count">The most expensive signing of each calendar year since 2000 (£ million). Each bar is coloured in the main colour of the player\'s national team. Hover or tap a bar for the deal.</p><div class="ychart">'+YEAR_TOP.map(r=>'<div class="yc" tabindex="0"><span class="yv">£'+r[5]+'m</span><span class="yb natbar" style="height:'+(r[5]/max*100)+'%;--nc:'+(NATCOL[r[2]]||"#f5c542")+'"></span><span class="yl">'+r[0].slice(2)+'</span><div class="ytip">'+playerPortrait(r[1],yearPortrait(r))+flag(r[2])+'<b>'+r[0]+' · '+esc(r[1])+'</b><br>'+esc(r[3])+' → '+esc(r[4])+'<br>£'+r[5]+'m</div></div>').join("")+'</div><div class="stwrap"><table class="sttable trt by-year"><thead><tr><th>Year</th><th>Player</th><th>From</th><th class="transfer-arrow-col" aria-label="Transfer direction"></th><th>To</th><th>Fee</th></tr></thead><tbody>'+YEAR_TOP.slice().reverse().map(r=>'<tr><td>'+r[0]+'</td><td>'+(playerPortrait(r[1],yearPortrait(r))||avatar(r[1],"#1a454d"))+'<b>'+esc(r[1])+'</b>'+flag(r[2])+'</td><td><span class="nm">'+teamIcon(r[3],"clubs")+esc(r[3])+'</span></td><td class="transfer-arrow-col" aria-hidden="true">→</td><td><span class="nm">'+teamIcon(r[4],"clubs")+esc(r[4])+'</span></td><td><b>£'+r[5]+'m</b></td></tr>').join("")+'</tbody></table></div>'},
     top:()=>{const yrs=[...new Set(TOP_FEES.map(r=>r[4]))].sort((a,b)=>b-a);const clubs=[...new Set(TOP_FEES.flatMap(r=>[r[2],r[3]]))].sort();
       return '<p class="count">The '+TOP_FEES.length+' biggest transfer fees ever (€ million, including add-ons where reported). Filter by year, club or position.</p><div class="toolbar"><input type="search" id="tfQ" placeholder="Search a player" aria-label="Search a player"><select id="tfY" aria-label="Year"><option value="">All years</option>'+yrs.map(y=>'<option>'+y+'</option>').join("")+'</select><select id="tfC" aria-label="Club"><option value="">All clubs (buying or selling)</option>'+clubs.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select><select id="tfP" aria-label="Position"><option value="">All positions</option><option value="FW">Forwards</option><option value="MF">Midfielders</option></select></div><p class="count" id="tfN"></p><div class="stwrap"><table class="sttable trt" id="tfT"></table></div>'},
-    summer:()=>{const max=SUMMER_2026[0][3];return '<p class="count">The biggest deals of the summer 2026 window, right after the World Cup (£ million). English clubs spent the most.</p><div class="vlist summer-list">'+SUMMER_2026.map((r,i)=>'<div class="vrow"><span class="rk">'+(i+1)+'</span><span class="vn">'+playerPortrait(r[0])+'<span><b>'+esc(r[0])+'</b><small>'+teamIcon(r[1],"clubs",18)+esc(r[1])+' → '+teamIcon(r[2],"clubs",18)+esc(r[2])+'</small></span></span><span class="vbar" style="width:'+(r[3]/max*100)+'%"></span><span class="vv">£'+r[3]+'m</span></div>').join("")+'</div>'},
+    summer:()=>{const max=SUMMER_2026[0][3];return '<p class="count">The biggest deals of the summer 2026 window, right after the World Cup (£ million). English clubs spent the most.</p><div class="vlist">'+SUMMER_2026.map((r,i)=>'<div class="vrow'+(i?"":" now")+'"><span class="rk">'+(i+1)+'</span><span class="vn">'+(playerPortrait(r[0])||avatar(r[0],"#1a454d"))+'<span><b>'+esc(r[0])+'</b><small>'+move(r[1],r[2])+'</small></span></span><span class="vbar" style="width:'+(r[3]/max*100)+'%"></span><span class="vv">£'+r[3]+'m</span></div>').join("")+'</div>'},
     squads:()=>{const L=Object.keys(TEAM_VALUES);const tot=l=>TEAM_VALUES[l].reduce((a,r)=>a+r[5],0);const m=v=>v>=1000?"€"+(v/1000).toFixed(2)+"bn":"€"+(v<10?v.toFixed(2):Math.round(v*10)/10)+"m";
       const lmax=Math.max(...L.map(tot));
-      return '<p class="count">Total market value of every club squad in the seven big European leagues, 2026-27 (Transfermarkt). Tap a league to see each club\'s squad value.</p><div class="vlist" id="tvList">'+L.slice().sort((a,b)=>tot(b)-tot(a)).map((l,i)=>'<div class="vrow clk" role="button" tabindex="0" data-l="'+esc(l)+'"><span class="rk'+(i===0?" g":"")+'">'+(i+1)+'</span><span class="vn"><b>'+leagueBadge(l,"value-league-badge")+esc(l)+'</b><small>'+TEAM_VALUES[l].length+' clubs · most valuable: '+teamIcon(TEAM_VALUES[l][0][0],"clubs",20)+esc(TEAM_VALUES[l][0][0])+'</small></span><span class="vbar" style="width:'+(tot(l)/lmax*100)+'%"></span><span class="vv">'+m(tot(l))+'</span></div>').join("")+'</div><div id="tvOut"></div>'},
-    value:()=>{const max=VALUES[0][4];return '<p class="count">Market value is an estimate of what a player is worth today, not a fee anyone has paid. Figures from Transfermarkt after the 2026 World Cup (€ million).</p><div class="vlist value-list">'+VALUES.map((r,i)=>'<div class="vrow"><span class="rk'+(i<2?" g":"")+'">'+(i+1)+'</span><span class="vn">'+(playerPortrait(r[0])||avatar(r[0],"#1a454d"))+'<span><b>'+flag(r[1])+esc(r[0])+'</b><small>'+teamIcon(r[2],"clubs",18)+esc(r[2])+' · '+({FW:"Forward",MF:"Midfielder"}[r[3]])+'</small></span></span><span class="vbar" style="width:'+(r[4]/max*100)+'%"></span><span class="vv">€'+r[4]+'m</span></div>').join("")+'</div><p class="anote">Lamine Yamal and Erling Haaland share the top value of €220m. Older year-by-year value rankings are not included because no reliable source lists them for every year.</p>'}
+      return '<p class="count">Total market value of every club squad in the seven big European leagues, 2026-27 (Transfermarkt). Tap a league to see each club\'s squad value.</p><div class="vlist" id="tvList">'+L.slice().sort((a,b)=>tot(b)-tot(a)).map((l,i)=>'<div class="vrow clk" role="button" tabindex="0" data-l="'+esc(l)+'"><span class="rk">'+(i+1)+'</span><span class="vn">'+leagueBadge(l,"value-league-badge")+'<span><b>'+esc(l)+'</b><small>'+TEAM_VALUES[l].length+' clubs, led by <span class="nm">'+teamIcon(TEAM_VALUES[l][0][0],"clubs",20)+esc(TEAM_VALUES[l][0][0])+'</span></small></span></span><span class="vbar" style="width:'+(tot(l)/lmax*100)+'%"></span><span class="vv">'+m(tot(l))+'</span></div>').join("")+'</div><div id="tvOut"></div>'},
+    value:()=>{const max=VALUES[0][4];return '<p class="count">Market value is an estimate of what a player is worth today, not a fee anyone has paid. Figures from Transfermarkt after the 2026 World Cup (€ million).</p><div class="vlist">'+VALUES.map((r,i)=>'<div class="vrow'+(i<2?" now":"")+'"><span class="rk">'+(i+1)+'</span><span class="vn">'+(playerPortrait(r[0])||avatar(r[0],"#1a454d"))+'<span><b>'+esc(r[0])+flag(r[1])+'</b><small>'+({FW:"Forward",MF:"Midfielder"}[r[3]])+' at <span class="nm">'+teamIcon(r[2],"clubs",20)+esc(r[2])+'</span></small></span></span><span class="vbar" style="width:'+(r[4]/max*100)+'%"></span><span class="vv">€'+r[4]+'m</span></div>').join("")+'</div><p class="anote">Lamine Yamal and Erling Haaland share the top value of €220m. Older year-by-year value rankings are not included because no reliable source lists them for every year.</p>'}
   };
   function filt(){const q=$("tfQ").value.trim().toLowerCase(),y=$("tfY").value,c=$("tfC").value,p=$("tfP").value;
     const L=TOP_FEES.map((r,i)=>[r,i+1]).filter(([r])=>(!q||r[0].toLowerCase().includes(q))&&(!y||r[4]==y)&&(!c||r[2]===c||r[3]===c)&&(!p||r[6]===p));
     $("tfN").textContent=L.length+" of "+TOP_FEES.length+" transfers";
-    $("tfT").innerHTML='<thead><tr><th>#</th><th>Player</th><th>From</th><th class="transfer-arrow-col" aria-label="Transfer direction"></th><th>To</th><th>Year</th><th>Fee</th></tr></thead><tbody>'+(L.length?L.map(([r,i])=>'<tr><td>'+i+'</td><td>'+playerPortrait(r[0],r[0]==='Cristiano Ronaldo'?(r[4]===2009?'cristiano-ronaldo-2009':'cristiano-ronaldo-2019'):null)+flag(r[1])+'<b>'+esc(r[0])+'</b> <span class="pos p'+r[6]+'">'+r[6]+'</span></td><td><span class="nm">'+teamIcon(r[2],"clubs")+esc(r[2])+'</span></td><td class="transfer-arrow-col" aria-hidden="true">→</td><td><span class="nm">'+teamIcon(r[3],"clubs")+esc(r[3])+'</span></td><td>'+r[4]+'</td><td><b>€'+r[5]+'m</b></td></tr>').join(""):'<tr><td colspan="7" class="empty">No transfers match.</td></tr>')+'</tbody>'}
+    $("tfT").innerHTML='<thead><tr><th>#</th><th>Player</th><th>From</th><th class="transfer-arrow-col" aria-label="Transfer direction"></th><th>To</th><th>Year</th><th>Fee</th></tr></thead><tbody>'+(L.length?L.map(([r,i])=>'<tr><td>'+i+'</td><td>'+playerPortrait(r[0],r[0]==='Cristiano Ronaldo'?(r[4]===2009?'cristiano-ronaldo-2009':'cristiano-ronaldo-2019'):null)+'<b>'+esc(r[0])+'</b>'+flag(r[1])+'<span class="pos p'+r[6]+'">'+r[6]+'</span></td><td><span class="nm">'+teamIcon(r[2],"clubs")+esc(r[2])+'</span></td><td class="transfer-arrow-col" aria-hidden="true">→</td><td><span class="nm">'+teamIcon(r[3],"clubs")+esc(r[3])+'</span></td><td>'+r[4]+'</td><td><b>€'+r[5]+'m</b></td></tr>').join(""):'<tr><td colspan="7" class="empty">No transfers match.</td></tr>')+'</tbody>'}
   function show(k){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k));$("trOut").innerHTML=V[k]();
     if(k==="squads"){const m=v=>v>=1000?"€"+(v/1000).toFixed(2)+"bn":"€"+(v<10?v.toFixed(2):Math.round(v*10)/10)+"m";
       const show=l=>{const R=TEAM_VALUES[l],mx=R[0][5];
@@ -610,7 +668,7 @@ inits.transfers=function(){
     if(k==="top"){["tfQ","tfY","tfC","tfP"].forEach(i=>$(i).addEventListener("input",filt));filt()}}
   tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)});
   const rec=RECORDS[RECORDS.length-1],big=TOP_FEES[0];
-  $("trFacts").innerHTML=[["World record","€222m","Neymar, Barcelona → PSG, 2017"],["Most valuable now","€220m","Lamine Yamal and Erling Haaland"],["Biggest deal of 2026","£125m","Enzo Fernández, Chelsea → Man City"],["Record in 1982","£3m","Maradona, Boca → Barcelona"]].map(f=>'<div class="stat"><b>'+f[1]+'</b><span><strong>'+f[0]+'</strong><br>'+f[2]+'</span></div>').join("");
+  $("trFacts").innerHTML=[["World record","€222m","Neymar, Barcelona → PSG, 2017"],["Most valuable now","€220m","Lamine Yamal and Erling Haaland"],["Biggest deal of 2026","£125m","Enzo Fernández, Chelsea → Man City"],["Record in 1982","£3m","Maradona, Boca → Barcelona"]].map(f=>'<div class="stat"><strong>'+f[0]+'</strong><b>'+f[1]+'</b><span>'+f[2]+'</span></div>').join("");
   show("record");
 };
 
